@@ -1,0 +1,23 @@
+KEY: PAY-142
+TITLE: Receipt emails go to the old address
+STATUS: In Progress
+
+DESCRIPTION:
+A customer still gets receipts at their old email.
+
+Acceptance:
+- [x] Find where the address is stored
+- [ ] Send the next receipt to the new address
+- [ ] Do not send a second copy to the old address
+
+LINKS:
+is blocked by PAY-118 (Open) Update the billing email on the account
+relates to PAY-140 (Done) Billing address form
+
+SUBTASKS:
+PAY-201 (Done) Copy the old receipts
+PAY-202 (Open) Add a test for the new address
+
+COMMENTS:
+Maya: I can do the email change. Who owns the billing account field?
+Sam: Is the old address still on the invoice template?

@@ -1,0 +1,24 @@
+# Still Open — Forge app manifest (not registered, not deployed).
+# There is no app id and no installation link yet. CoS will run
+# `forge register` after signing in with arul.ts10@gmail.com, then
+# deploy to a Jira cloud site. Do not invent an install URL.
+app:
+  runtime:
+    name: nodejs22.x
+permissions:
+  scopes:
+    - read:jira-work
+modules:
+  jira:issuePanel:
+    - key: still-open-panel
+      title: Still Open
+      resource: main
+      resolver:
+        function: resolver
+      viewportSize: large
+  function:
+    - key: resolver
+      handler: src/resolver.handler
+resources:
+  - key: main
+    path: static

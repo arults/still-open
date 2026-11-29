@@ -1,0 +1,17 @@
+KEY: PAY-88
+TITLE: Refund button on the receipt
+STATUS: Done
+
+DESCRIPTION:
+Add a refund button under the receipt total.
+
+Acceptance:
+- [x] Draw the button
+- [ ] Hide the button when a refund is not allowed
+- [x] Send the refund to the payment desk
+
+LINKS:
+is blocked by PAY-71 (Open) Refund rules for gift cards
+
+COMMENTS:
+Lin: The button is on the page. Should it stay hidden for gift cards?

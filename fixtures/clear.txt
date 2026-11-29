@@ -1,0 +1,22 @@
+KEY: PAY-140
+TITLE: Billing address form
+STATUS: In Review
+
+DESCRIPTION:
+The form already saves the new billing email.
+
+Acceptance:
+- [x] Show the current email
+- [x] Save a new email
+- [x] Confirm the change on the next visit
+
+LINKS:
+relates to PAY-118 (Done) Update the billing email on the account
+blocks PAY-142 (Open) Receipt emails go to the old address
+
+SUBTASKS:
+PAY-140a (Done) Review the form copy
+
+COMMENTS:
+Maya: Who should review the form?
+Sam: I will. The new email is saving correctly.
