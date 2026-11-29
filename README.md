@@ -14,8 +14,9 @@ The preview website is a local first slice of the same checker. It is not a live
 
 ## What is live
 
-- The checker, its tests, and the preview website (if a public URL is listed in the contest pack).
+- The checker, its tests, and the public preview: https://stillopen-preview.vercel.app/
 - Sample tickets in `fixtures/`.
+- The source repository: https://github.com/arults/still-open
 
 ## What is not live
 
