@@ -15,17 +15,14 @@
         <p class="tag">See what is still open on a ticket.</p>
       </header>
 
+      <section class="stage" aria-live="polite">
+        <p class="kicker" id="kicker"></p>
+        <p class="hero" id="hero">—</p>
+        <p class="line" id="line"></p>
+        <ul class="items" id="items"></ul>
+      </section>
+
       <form id="lookup">
-        <label class="sr-only" for="ticket">Ticket</label>
-        <textarea
-          id="ticket"
-          name="ticket"
-          rows="6"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          placeholder="Paste a ticket"
-        ></textarea>
         <div class="row">
           <div class="chips">
             <button type="button" class="chip" data-fixture="open-work.txt">Try a ticket with open work</button>
@@ -35,14 +32,17 @@
           </div>
           <button type="submit" id="look">Look</button>
         </div>
+        <label class="sr-only" for="ticket">Ticket</label>
+        <textarea
+          id="ticket"
+          name="ticket"
+          rows="4"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Paste a ticket"
+        ></textarea>
       </form>
-
-      <section class="stage" aria-live="polite">
-        <p class="kicker" id="kicker"></p>
-        <p class="hero" id="hero">—</p>
-        <p class="line" id="line"></p>
-        <ul class="items" id="items"></ul>
-      </section>
 
       <p class="honest">
         Only what is already written on the ticket. This is a local preview, not a live Forge install.

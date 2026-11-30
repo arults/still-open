@@ -80,3 +80,5 @@ form.addEventListener("submit", (event) => {
 });
 
 ticketEl.addEventListener("input", () => setPressed(""));
+
+loadFixture("open-work.txt");
