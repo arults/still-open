@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Still Open</title>
     <meta name="description" content="See what's still open on a ticket, from the words already on it." />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -26,9 +27,12 @@
           placeholder="Paste a ticket"
         ></textarea>
         <div class="row">
-          <button type="button" class="chip" data-fixture="open-work.txt">Try a ticket with open work</button>
-          <button type="button" class="chip" data-fixture="done-too-soon.txt">Try one marked done too soon</button>
-          <button type="button" class="chip" data-fixture="clear.txt">Try a clear ticket</button>
+          <div class="chips">
+            <button type="button" class="chip" data-fixture="open-work.txt">Try a ticket with open work</button>
+            <button type="button" class="chip" data-fixture="done-too-soon.txt">Try one marked done too soon</button>
+            <button type="button" class="chip" data-fixture="clear.txt">Try a clear ticket</button>
+            <button type="button" class="chip" data-fixture="unreadable.txt">Try one that cannot be read</button>
+          </div>
           <button type="submit" id="look">Look</button>
         </div>
       </form>
@@ -43,7 +47,7 @@
       <p class="honest">
         Only what is already written on the ticket. This is a local preview, not a live Forge install.
       </p>
-      <p class="honest"><a href="./demo.mp4">Watch the official run</a></p>
+      <p class="honest"><a href="./demo.mp4">Watch the preview</a></p>
     </main>
     <script type="module" src="./app.mjs"></script>
   </body>

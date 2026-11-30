@@ -117,6 +117,15 @@ test("an author cannot close their own question", () => {
   assert.equal(open.length, 1);
 });
 
+test("a wiki-style empty box counts as unchecked", () => {
+  const items = extractCheckboxes("* [] Send the receipt\n* [x] Find the address\n1. [] Note the exception");
+  assert.deepEqual(items, [
+    { checked: false, text: "Send the receipt" },
+    { checked: true, text: "Find the address" },
+    { checked: false, text: "Note the exception" },
+  ]);
+});
+
 test("checked and unchecked boxes are read from the description only", () => {
   const items = extractCheckboxes(
     "Notes:\n- [x] Done already\n- [ ] Still to do\n- not a box\n* [ ] Another"

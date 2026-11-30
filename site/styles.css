@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #08090a;
   --ink: #eef3f1;
   --muted: #6d7a76;
@@ -80,7 +81,14 @@ textarea:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  align-items: center;
+  align-items: flex-start;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 16rem;
 }
 
 .chip {
@@ -101,7 +109,7 @@ textarea:focus {
 }
 
 button[type="submit"] {
-  margin-left: auto;
+  margin-left: 0;
   height: 40px;
   padding: 0 16px;
   border: 0;
@@ -230,7 +238,11 @@ button[type="submit"]:hover { filter: brightness(1.05); }
 
   .row { flex-direction: column; align-items: stretch; }
 
-  button[type="submit"] { margin-left: 0; width: 100%; }
+  .chips { flex-direction: column; flex-basis: auto; }
+
+  .chip { width: 100%; }
+
+  button[type="submit"] { width: 100%; }
 
   .hero { font-size: clamp(56px, 22vw, 96px); }
 
