@@ -6470,8 +6470,8 @@ var SAMPLES = {
   "unreadable.txt": unreadable_default
 };
 var KIND_LABEL = {
-  checkbox: "Box",
-  blocker: "Blocked",
+  checkbox: "Unchecked",
+  blocker: "Blocked by",
   subtask: "Subtask",
   question: "Question"
 };

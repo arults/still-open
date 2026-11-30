@@ -10,8 +10,8 @@ const stage = document.querySelector(".stage");
 const chips = [...document.querySelectorAll(".chip")];
 
 const KIND_LABEL = {
-  checkbox: "Box",
-  blocker: "Blocked",
+  checkbox: "Unchecked",
+  blocker: "Blocked by",
   subtask: "Subtask",
   question: "Question",
 };
@@ -38,6 +38,7 @@ function show(result) {
 
   for (const item of result.stillOpen) {
     const li = document.createElement("li");
+    li.dataset.kind = item.kind || "";
     const kind = document.createElement("span");
     kind.className = "kind";
     kind.textContent = KIND_LABEL[item.kind] || item.kind;

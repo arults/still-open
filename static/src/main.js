@@ -12,8 +12,8 @@ const SAMPLES = {
 };
 
 const KIND_LABEL = {
-  checkbox: "Box",
-  blocker: "Blocked",
+  checkbox: "Unchecked",
+  blocker: "Blocked by",
   subtask: "Subtask",
   question: "Question",
 };
