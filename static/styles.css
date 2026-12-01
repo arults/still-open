@@ -124,6 +124,27 @@ button[type="submit"] {
 
 button[type="submit"]:hover { filter: brightness(1.05); }
 
+button.copy {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/1 "Segoe UI", "Helvetica Neue", Inter, system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button.copy:hover { border-color: var(--accent-dim); }
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .stage {
   width: 100%;
   text-align: center;
@@ -248,7 +269,8 @@ button[type="submit"]:hover { filter: brightness(1.05); }
 
   .chip { width: 100%; }
 
-  button[type="submit"] { width: 100%; }
+  button[type="submit"],
+  button.copy { width: 100%; }
 
   .hero { font-size: clamp(56px, 22vw, 96px); }
 

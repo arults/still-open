@@ -6,6 +6,8 @@ import { test } from "node:test";
 import {
   analyzeTicket,
   analyzeTicketText,
+  decodeShareHash,
+  encodeShareHash,
   extractCheckboxes,
   parseTicketText,
   summarize,
@@ -150,6 +152,104 @@ test("parseTicketText keeps key, title, and status", () => {
   assert.equal(parsed.ticket.key, "PAY-142");
   assert.equal(parsed.ticket.title, "Receipt emails go to the old address");
   assert.equal(parsed.ticket.status, "In Progress");
+});
+
+test("a pasted markdown list and a bare box are read", () => {
+  const result = analyzeTicketText("* [ ] Send the receipt\n[x] Find the template\n- [ ] Keep the old copy");
+  assert.equal(result.ok, true);
+  assert.deepEqual(
+    result.stillOpen.map((item) => item.text),
+    ["Send the receipt", "Keep the old copy"]
+  );
+});
+
+test("a wiki checkbox and a page paste keep the blocker, subtask, and question", () => {
+  const result = analyzeTicketText(
+    [
+      "* [] Send the receipt",
+      "is blocked by PAY-118 (Open) Update the billing email",
+      "depends on PAY-90 (Open) Tax table",
+      "PAY-202 (Open) Add a test for the new address",
+      "Maya: Who owns the billing account field?",
+      "Sam Chen",
+      "Is the old address still on the invoice template?",
+    ].join("\n")
+  );
+  assert.equal(result.ok, true);
+  const kinds = result.stillOpen.map((item) => item.kind);
+  assert.deepEqual(kinds, ["checkbox", "blocker", "blocker", "subtask", "question", "question"]);
+  assert.match(result.stillOpen[2].text, /PAY-90/);
+});
+
+test("pasted Jira issue JSON uses the same leftover rules", () => {
+  const result = analyzeTicketText(
+    JSON.stringify({
+      key: "PAY-142",
+      fields: {
+        summary: "Receipt emails go to the old address",
+        status: { name: "In Progress", statusCategory: { key: "indeterminate" } },
+        description: {
+          type: "doc",
+          content: [
+            {
+              type: "taskList",
+              content: [
+                {
+                  type: "taskItem",
+                  attrs: { state: "TODO" },
+                  content: [{ type: "text", text: "Send the next receipt" }],
+                },
+              ],
+            },
+          ],
+        },
+        issuelinks: [
+          {
+            type: { inward: "is blocked by", outward: "blocks" },
+            inwardIssue: {
+              key: "PAY-118",
+              fields: {
+                summary: "Update the billing email",
+                status: { name: "Open", statusCategory: { key: "new" } },
+              },
+            },
+          },
+        ],
+        subtasks: [],
+        comment: {
+          total: 1,
+          comments: [
+            {
+              author: { displayName: "Maya" },
+              created: "2026-01-01T00:00:00.000Z",
+              body: "Who owns the billing account field?",
+            },
+          ],
+        },
+      },
+    })
+  );
+  assert.equal(result.ok, true);
+  assert.deepEqual(
+    result.stillOpen.map((item) => item.kind),
+    ["checkbox", "blocker", "question"]
+  );
+  assert.equal(result.ticket.key, "PAY-142");
+});
+
+test("JSON that is not an issue is not called Clear", () => {
+  const result = analyzeTicketText('{ "hello": "there" }');
+  assert.equal(result.ok, false);
+  assert.equal(summarize(result).hero, "—");
+  assert.match(summarize(result).line, /couldn't read/i);
+});
+
+test("a share hash round-trips the pasted ticket", () => {
+  const text = "Maya: Who owns the field?\n- [ ] Send it";
+  const again = decodeShareHash("#" + encodeShareHash(text));
+  assert.equal(again, text);
+  assert.equal(decodeShareHash("#nope"), "");
+  assert.equal(summarize(analyzeTicketText("")).hero, "—");
 });
 
 test("a question is shown as the question sentence, not the lead-in", () => {

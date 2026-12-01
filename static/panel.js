@@ -6218,13 +6218,11 @@ function parseTicketText(text) {
     return lines.slice(start2.index + 1, end).join("\n");
   }
   const descriptionBody = bodyOf("DESCRIPTION");
+  const hasAnySection = starts.some((s) => s.index >= 0);
   if (descriptionBody != null) {
     ticket.description = descriptionBody.replace(/^\n+|\n+$/g, "");
-  } else {
-    const hasAnySection = starts.some((s) => s.index >= 0);
-    if (!hasAnySection) {
-      ticket.description = raw.trim();
-    }
+  } else if (!hasAnySection) {
+    ticket.description = raw.trim();
   }
   const linksBody = bodyOf("LINKS");
   if (linksBody) {
@@ -6237,6 +6235,12 @@ function parseTicketText(text) {
   const commentsBody = bodyOf("COMMENTS");
   if (commentsBody) {
     ticket.comments = parseComments(commentsBody);
+  }
+  if (!hasAnySection) {
+    ticket.links = parseLinks(raw);
+    const linked = new Set(ticket.links.map((link) => link.key));
+    ticket.subtasks = parseSubtasks(raw).filter((sub) => !linked.has(sub.key));
+    ticket.comments = explicitComments(raw);
   }
   const readable = ticket.key || ticket.title || ticket.description.trim() || ticket.links.length || ticket.subtasks.length || ticket.comments.length;
   if (!readable) {
@@ -6295,11 +6299,32 @@ function parseComments(body) {
   if (current) comments.push(current);
   return comments.map((c) => ({ author: c.author, body: c.body.replace(/\s+$/g, "") }));
 }
+var NOT_A_PERSON = /^(key|title|status|status_category|description|links|subtasks|comments|acceptance|summary)$/i;
+function explicitComments(text) {
+  const comments = [];
+  const lines = String(text || "").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    const labeled = line.match(/^([A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,2}):\s+(\S.*)$/);
+    if (labeled && !NOT_A_PERSON.test(labeled[1])) {
+      comments.push({ author: labeled[1], body: labeled[2] });
+      continue;
+    }
+    if (/^[A-Z][a-z]+(?: [A-Z][a-z]+){0,2}$/.test(line)) {
+      const next = (lines[i + 1] || "").trim();
+      if (next.endsWith("?")) {
+        comments.push({ author: line, body: next });
+        i += 1;
+      }
+    }
+  }
+  return comments;
+}
 function extractCheckboxes(description) {
   const items = [];
   const lines = String(description || "").split("\n");
   for (const raw of lines) {
-    const m = raw.match(/^\s*(?:[-*]|\d+[.)])\s+\[([ xX]?)\]\s+(.*)$/);
+    const m = raw.match(/^\s*(?:(?:[-*]|\d+[.)])\s+)?\[([ xX]?)\]\s*(.*)$/);
     if (!m) continue;
     const checked = m[1] === "x" || m[1] === "X";
     const text = m[2].trim();
@@ -6415,6 +6440,8 @@ function analyzeTicket(ticket) {
   };
 }
 function analyzeTicketText(text) {
+  const fromJson = analyzeJsonPaste(text);
+  if (fromJson) return fromJson;
   const parsed = parseTicketText(text);
   if (!parsed.ok) {
     return {
@@ -6448,6 +6475,150 @@ function summarize(result) {
     line: result.markedDone ? n === 1 ? "Marked done, 1 still open." : `Marked done, ${n} still open.` : n === 1 ? "still open" : "still open",
     tone: result.markedDone ? "done-open" : "open"
   };
+}
+function statusParts(status) {
+  if (!status || typeof status !== "object") {
+    return { status: String(status || ""), statusCategory: "" };
+  }
+  const category = status.statusCategory || {};
+  return {
+    status: String(status.name || ""),
+    statusCategory: String(category.key || category.name || "")
+  };
+}
+function childrenText(node) {
+  if (node == null) return "";
+  if (typeof node === "string") return node;
+  if (node.type === "text") return node.text || "";
+  if (node.type === "hardBreak") return "\n";
+  if (node.type === "emoji") return node.attrs?.text || node.attrs?.shortName || "";
+  if (node.type === "mention") return node.attrs?.text || "";
+  if (node.type === "inlineCard" || node.type === "blockCard") return node.attrs?.url || "";
+  if (node.type === "status") return node.attrs?.text || "";
+  if (Array.isArray(node.content)) return node.content.map(childrenText).join("");
+  return "";
+}
+function adfToText(node) {
+  if (node == null) return "";
+  if (typeof node === "string") return node;
+  if (typeof node !== "object") return "";
+  if (node.type === "code" || node.type === "codeBlock") return "";
+  if (node.type === "taskItem") {
+    const state = String(node.attrs?.state || "").toUpperCase();
+    const checked = state === "DONE" || node.attrs?.checked === true;
+    const text = childrenText(node).replace(/\s+/g, " ").trim();
+    if (!text) return "";
+    return `${checked ? "- [x] " : "- [ ] "}${text}
+`;
+  }
+  if (node.type === "text" || node.type === "hardBreak" || node.type === "emoji" || node.type === "mention") {
+    return childrenText(node);
+  }
+  const inner = Array.isArray(node.content) ? node.content.map(adfToText).join("") : "";
+  const flow = /* @__PURE__ */ new Set([
+    "doc",
+    "bulletList",
+    "orderedList",
+    "taskList",
+    "table",
+    "tableRow",
+    "mediaGroup",
+    "mediaSingle",
+    "expand",
+    "nestedExpand",
+    "layout",
+    "layoutColumn",
+    "blockCard",
+    "inlineCard"
+  ]);
+  if (!node.type || flow.has(node.type)) return inner;
+  const body = inner.replace(/\s+$/g, "");
+  return body ? `${body}
+` : "";
+}
+function descriptionToText(description) {
+  if (description == null) return "";
+  if (typeof description === "string") return description.replace(/\r\n/g, "\n");
+  if (typeof description === "object") return adfToText(description).replace(/\n{3,}/g, "\n\n").trim();
+  return "";
+}
+function linksFrom(issuelinks) {
+  const links = [];
+  for (const link of issuelinks) {
+    const pairs = [];
+    if (link?.inwardIssue) pairs.push([link.type?.inward, link.inwardIssue]);
+    if (link?.outwardIssue) pairs.push([link.type?.outward, link.outwardIssue]);
+    for (const [type, issue] of pairs) {
+      const parts = statusParts(issue?.fields?.status);
+      links.push({
+        type: String(type || "").trim().toLowerCase(),
+        key: String(issue?.key || ""),
+        status: parts.status,
+        statusCategory: parts.statusCategory,
+        title: String(issue?.fields?.summary || "")
+      });
+    }
+  }
+  return links;
+}
+function subtasksFrom(subtasks) {
+  return subtasks.map((sub) => {
+    const parts = statusParts(sub?.fields?.status);
+    return {
+      key: String(sub?.key || ""),
+      status: parts.status,
+      statusCategory: parts.statusCategory,
+      title: String(sub?.fields?.summary || "")
+    };
+  });
+}
+function commentsFrom(comments) {
+  return comments.map((comment, index) => ({
+    author: String(comment?.author?.displayName || comment?.author?.accountId || "").trim(),
+    body: descriptionToText(comment?.body),
+    created: String(comment?.created || ""),
+    index
+  })).sort((a, b) => a.created.localeCompare(b.created) || a.index - b.index).map(({ author, body }) => ({ author, body }));
+}
+function issueToTicket(issue) {
+  const fields = issue?.fields || {};
+  const parts = statusParts(fields.status);
+  return {
+    key: String(issue?.key || ""),
+    title: String(fields.summary || ""),
+    status: parts.status,
+    statusCategory: parts.statusCategory,
+    description: descriptionToText(fields.description),
+    links: Array.isArray(fields.issuelinks) ? linksFrom(fields.issuelinks) : [],
+    subtasks: Array.isArray(fields.subtasks) ? subtasksFrom(fields.subtasks) : [],
+    comments: Array.isArray(fields.comment?.comments) ? commentsFrom(fields.comment.comments) : []
+  };
+}
+function looksLikeJiraIssue(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const fields = value.fields;
+  if (!fields || typeof fields !== "object" || Array.isArray(fields)) return false;
+  return "summary" in fields || "description" in fields || "comment" in fields || "issuelinks" in fields || "subtasks" in fields || "status" in fields;
+}
+function analyzeJsonPaste(text) {
+  const raw = String(text ?? "").trim();
+  if (!raw.startsWith("{")) return null;
+  let value;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!looksLikeJiraIssue(value)) {
+    return {
+      ok: false,
+      reason: "couldn't read this ticket",
+      stillOpen: [],
+      markedDone: false,
+      ticket: emptyTicket()
+    };
+  }
+  return analyzeTicket(issueToTicket(value));
 }
 
 // fixtures/open-work.txt
