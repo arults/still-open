@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #08090a;
   --ink: #eef3f1;
   --muted: #6d7a76;
@@ -57,6 +58,7 @@ form { width: 100%; }
 
 textarea {
   width: 100%;
+  margin-top: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--field);
@@ -64,8 +66,8 @@ textarea {
   font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   padding: 10px 12px;
   resize: vertical;
-  min-height: 110px;
-  max-height: 160px;
+  min-height: 72px;
+  max-height: 140px;
 }
 
 textarea::placeholder { color: #4a5552; }
@@ -76,11 +78,18 @@ textarea:focus {
 }
 
 .row {
-  margin-top: 10px;
+  margin-top: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  align-items: center;
+  align-items: flex-start;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 16rem;
 }
 
 .chip {
@@ -101,7 +110,7 @@ textarea:focus {
 }
 
 button[type="submit"] {
-  margin-left: auto;
+  margin-left: 0;
   height: 40px;
   padding: 0 16px;
   border: 0;
@@ -114,6 +123,27 @@ button[type="submit"] {
 }
 
 button[type="submit"]:hover { filter: brightness(1.05); }
+
+button.copy {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/1 "Segoe UI", "Helvetica Neue", Inter, system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button.copy:hover { border-color: var(--accent-dim); }
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
 
 .stage {
   width: 100%;
@@ -186,11 +216,16 @@ button[type="submit"]:hover { filter: brightness(1.05); }
 
 .items .kind {
   display: inline-block;
+  min-width: 7.2em;
   margin-right: 8px;
-  color: var(--accent-dim);
-  font: 500 11px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--accent);
+  font: 600 11px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.items li.mark {
+  border-color: var(--accent);
 }
 
 .honest {
@@ -230,7 +265,12 @@ button[type="submit"]:hover { filter: brightness(1.05); }
 
   .row { flex-direction: column; align-items: stretch; }
 
-  button[type="submit"] { margin-left: 0; width: 100%; }
+  .chips { flex-direction: column; flex-basis: auto; }
+
+  .chip { width: 100%; }
+
+  button[type="submit"],
+  button.copy { width: 100%; }
 
   .hero { font-size: clamp(56px, 22vw, 96px); }
 

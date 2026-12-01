@@ -1,4 +1,4 @@
-import { analyzeTicketText, summarize } from "./still-open.mjs";
+import { analyzeTicketText, decodeShareHash, encodeShareHash, summarize } from "./still-open.mjs";
 
 const form = document.getElementById("lookup");
 const ticketEl = document.getElementById("ticket");
@@ -8,10 +8,11 @@ const kicker = document.getElementById("kicker");
 const items = document.getElementById("items");
 const stage = document.querySelector(".stage");
 const chips = [...document.querySelectorAll(".chip")];
+const copy = document.getElementById("copy");
 
 const KIND_LABEL = {
-  checkbox: "Box",
-  blocker: "Blocked",
+  checkbox: "Unchecked",
+  blocker: "Blocked by",
   subtask: "Subtask",
   question: "Question",
 };
@@ -38,6 +39,7 @@ function show(result) {
 
   for (const item of result.stillOpen) {
     const li = document.createElement("li");
+    li.dataset.kind = item.kind || "";
     const kind = document.createElement("span");
     kind.className = "kind";
     kind.textContent = KIND_LABEL[item.kind] || item.kind;
@@ -46,7 +48,13 @@ function show(result) {
   }
 }
 
+function remember(text) {
+  const next = "#" + encodeShareHash(text);
+  if (location.hash !== next) history.replaceState(null, "", next);
+}
+
 function look() {
+  remember(ticketEl.value);
   show(analyzeTicketText(ticketEl.value));
 }
 
@@ -80,3 +88,25 @@ form.addEventListener("submit", (event) => {
 });
 
 ticketEl.addEventListener("input", () => setPressed(""));
+
+copy.addEventListener("click", async () => {
+  remember(ticketEl.value);
+  const url = location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    copy.textContent = "Copied";
+  } catch {
+    copy.textContent = "Copy the address";
+  }
+  setTimeout(() => {
+    copy.textContent = "Copy link";
+  }, 1600);
+});
+
+if (location.hash) {
+  ticketEl.value = decodeShareHash(location.hash);
+  setPressed("");
+  look();
+} else {
+  loadFixture("open-work.txt");
+}
